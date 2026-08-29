@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encre & Écran - Recommandations Films & Histoires</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // Fond neutre et élégant
+            bgNeutral: '#FAFAF7',
+            borderNeutral: '#E5E2DC',
+            textDark: '#2B2625',
+            textMid: '#5C5450',
+
+            // Palette Cherry Pink (Histoires)
+            cherryBg: '#FDF2F5',
+            cherryLight: '#FCE4EB',
+            cherryAccent: '#E83E8C',
+            cherryDark: '#C2185B',
+            cherryDeep: '#700933',
+            cherryBorder: '#F8BBD0',
+
+            // Palette Olive (Films)
+            oliveBg: '#F4F6F0',
+            oliveLight: '#E3E9D8',
+            oliveAccent: '#708238',
+            oliveDark: '#4A5822',
+            oliveDeep: '#283312',
+            oliveBorder: '#C5D1AF'
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Animations */
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAFAF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C2185B;
+      border-radius: 9999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-bgNeutral text-textDark font-sans min-h-full flex flex-col selection:bg-cherryLight selection:text-cherryDeep">
+
+  <!-- HEADER / NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-bgNeutral/90 backdrop-blur-md border-b border-borderNeutral shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo -->
+      <div onclick="navigateTo('home')" class="flex items-center gap-3.5 cursor-pointer group">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-cherryDark via-textDark to-oliveDark p-[2px] shadow-md group-hover:scale-105 transition-transform duration-300">
+          <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-cherryBg/60 to-oliveBg/60"></div>
+            <i data-lucide="feather" class="w-5 h-5 text-cherryDark -mr-1 z-10"></i>
+            <i data-lucide="clapperboard" class="w-5 h-5 text-oliveDark -ml-1 z-10"></i>
+          </div>
+        </div>
+        <div>
+          <span class="text-2xl font-serif font-bold tracking-tight text-textDark block leading-none">
+            Encre <span class="text-cherryDark font-normal">&</span> Écran
+          </span>
+          <span class="text-[10px] text-textMid tracking-widest uppercase font-sans font-bold">
+            Curateur d'Émotions
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Desktop -->
+      <nav class="hidden md:flex items-center space-x-1 bg-white/80 p-1.5 rounded-full border border-borderNeutral shadow-inner">
+        <button id="nav-home" onclick="navigateTo('home')" class="px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 bg-textDark text-white shadow-xs">
+          Accueil
+        </button>
+        <button id="nav-stories" onclick="navigateTo('stories')" class="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 text-textMid hover:text-cherryDark hover:bg-cherryBg">
+          <i data-lucide="feather" class="w-4 h-4 text-cherryDark"></i> Histoires
+        </button>
+        <button id="nav-movies" onclick="navigateTo('movies')" class="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 text-textMid hover:text-oliveDark hover:bg-oliveBg">
+          <i data-lucide="film" class="w-4 h-4 text-oliveDark"></i> Films
+        </button>
+      </nav>
+
+      <!-- Favoris & Burger Menu -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleFavoritesModal(true)" class="relative p-2.5 rounded-full bg-white text-textDark hover:bg-cherryLight/50 transition-colors border border-borderNeutral shadow-xs flex items-center justify-center" title="Vos favoris">
+          <i data-lucide="heart" class="w-5 h-5 text-cherryDark fill-current"></i>
+          <span id="fav-badge" class="hidden absolute -top-1 -right-1 bg-cherryDark text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold border-2 border-white">
+            0
+          </span>
+        </button>
+
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-textDark hover:bg-gray-100">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden bg-bgNeutral border-b border-borderNeutral px-4 pt-2 pb-4 space-y-2">
+      <button onclick="navigateTo('home'); toggleMobileMenu(false);" class="w-full text-left px-4 py-2.5 rounded-xl font-medium text-textDark hover:bg-gray-100">
+        Accueil
+      </button>
+      <button onclick="navigateTo('stories'); toggleMobileMenu(false);" class="w-full text-left px-4 py-2.5 rounded-xl font-medium text-cherryDark hover:bg-cherryBg flex items-center gap-2">
+        <i data-lucide="feather" class="w-4 h-4"></i> Histoires & Livres
+      </button>
+      <button onclick="navigateTo('movies'); toggleMobileMenu(false);" class="w-full text-left px-4 py-2.5 rounded-xl font-medium text-oliveDark hover:bg-oliveBg flex items-center gap-2">
+        <i data-lucide="film" class="w-4 h-4"></i> Films & Cinéma
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    
+    <!-- SECTION HOME -->
+    <section id="page-home" class="space-y-16 fade-in">
+      
+      <!-- Hero -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-cherryBg via-bgNeutral to-oliveBg border border-borderNeutral p-8 sm:p-12 lg:p-16 text-center shadow-xs">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 text-textDark text-xs font-semibold tracking-wide uppercase border border-borderNeutral mb-6 shadow-xs">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cherryAccent"></i> Bienvenue sur Encre & Écran
+        </span>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-textDark tracking-tight leading-tight max-w-4xl mx-auto">
+          Laissez-vous guider vers vos plus belles <span class="text-cherryDark italic underline decoration-cherryBorder decoration-4">lectures</span> et <span class="text-oliveDark underline decoration-oliveBorder decoration-4">séances de cinéma</span>.
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-textMid max-w-2xl mx-auto leading-relaxed">
+          Une sélection sur mesure d'histoires captivantes et de films inoubliables. Explorez par genre, selon votre temps disponible ou votre humeur du jour.
+        </p>
+
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="navigateTo('stories')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-cherryDark text-white font-medium hover:bg-cherryDeep transition-all shadow-md flex items-center justify-center gap-3 group">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            Histoires (Cherry Pink)
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </button>
+
+          <button onclick="navigateTo('movies')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-oliveDark text-white font-medium hover:bg-oliveDeep transition-all shadow-md flex items-center justify-center gap-3 group">
+            <i data-lucide="film" class="w-5 h-5"></i>
+            Films (Olive)
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Features Cards -->
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white/80 p-8 rounded-2xl border border-borderNeutral shadow-xs text-center space-y-4 hover:shadow-md transition-shadow">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-cherryBg text-cherryDark flex items-center justify-center border border-cherryBorder">
+            <i data-lucide="compass" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-xl font-serif font-bold text-textDark">Sélection Curatée</h3>
+          <p class="text-sm text-textMid leading-relaxed">
+            Fini les recherches sans fin. Nous sélectionnons uniquement 4 œuvres majeures par genre pour une qualité garantie.
+          </p>
+        </div>
+
+        <div class="bg-white/80 p-8 rounded-2xl border border-borderNeutral shadow-xs text-center space-y-4 hover:shadow-md transition-shadow">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-oliveBg text-oliveDark flex items-center justify-center border border-oliveBorder">
+            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-xl font-serif font-bold text-textDark">Filtres par Thématique</h3>
+          <p class="text-sm text-textMid leading-relaxed">
+            Romance, Développement Personnel, Crime ou Mystère pour les histoires. Science-Fiction, Thriller ou Animation pour le cinéma.
+          </p>
+        </div>
+
+        <div class="bg-white/80 p-8 rounded-2xl border border-borderNeutral shadow-xs text-center space-y-4 hover:shadow-md transition-shadow">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-cherryBg text-cherryDark flex items-center justify-center border border-cherryBorder">
+            <i data-lucide="heart" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-xl font-serif font-bold text-textDark">Vos Coups de Cœur</h3>
+          <p class="text-sm text-textMid leading-relaxed">
+            Sauvegardez facilement vos découvertes pour créer votre propre bibliothèque idéale à lire ou regarder ce week-end.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mood Generator Widget -->
+      <div class="bg-white rounded-3xl p-8 sm:p-10 border border-borderNeutral shadow-xs relative">
+        <div class="max-w-3xl mx-auto text-center space-y-6">
+          <span class="text-xs font-bold tracking-widest text-textMid uppercase">Générateur d'envies</span>
+          <h2 class="text-3xl font-serif font-bold text-textDark">Quel est votre mood aujourd'hui ?</h2>
+          <p class="text-textMid text-sm">Cliquez sur votre état d'esprit pour obtenir une recommandation immédiate.</p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="getMoodRecommendation('douceur')" class="px-5 py-2.5 rounded-full bg-cherryBg border border-cherryBorder text-cherryDark hover:bg-cherryLight font-medium text-sm transition-colors">
+              🌸 Douceur & Inspiration
+            </button>
+            <button onclick="getMoodRecommendation('evasion')" class="px-5 py-2.5 rounded-full bg-oliveBg border border-oliveBorder text-oliveDark hover:bg-oliveLight font-medium text-sm transition-colors">
+              ✨ Évasion & Magie
+            </button>
+            <button onclick="getMoodRecommendation('frisson')" class="px-5 py-2.5 rounded-full bg-cherryBg border border-cherryBorder text-cherryDark hover:bg-cherryLight font-medium text-sm transition-colors">
+              🔍 Suspense & Crime
+            </button>
+            <button onclick="getMoodRecommendation('passion')" class="px-5 py-2.5 rounded-full bg-oliveBg border border-oliveBorder text-oliveDark hover:bg-oliveLight font-medium text-sm transition-colors">
+              🎬 Émotions & Cinéma
+            </button>
+          </div>
+
+          <!-- Résultat Mood -->
+          <div id="mood-result" class="hidden mt-8 p-6 rounded-2xl border text-left flex flex-col sm:flex-row items-center gap-6 fade-in">
+            <img id="mood-img" src="" alt="" class="w-24 h-36 object-cover rounded-xl shadow-md">
+            <div class="space-y-2 flex-1">
+              <div class="flex items-center gap-2">
+                <span id="mood-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md text-white">
+                  Recommandation
+                </span>
+                <span id="mood-genre" class="text-xs font-semibold">Genre</span>
+              </div>
+              <h4 id="mood-title" class="text-xl font-serif font-bold text-textDark">Titre</h4>
+              <p id="mood-desc" class="text-sm text-textMid line-clamp-2">Description</p>
+              <button id="mood-btn-details" class="inline-flex items-center gap-2 text-xs font-bold pt-1">
+                Voir tous les détails <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase Preview Grid -->
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-serif font-bold text-textDark">Aperçu de la sélection</h2>
+            <p class="text-sm text-textMid">Quelques titres issus de nos catégories Histoires & Films.</p>
+          </div>
+        </div>
+
+        <div id="home-featured-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Injecté par JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION HISTOIRES (CHERRY PINK THEME) -->
+    <section id="page-stories" class="hidden space-y-8 fade-in">
+      <div class="bg-gradient-to-r from-cherryBg via-white to-cherryLight/30 p-8 rounded-3xl border border-cherryBorder">
+        <div class="max-w-3xl space-y-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cherryDark text-white text-xs font-bold uppercase tracking-widest">
+            <i data-lucide="feather" class="w-3.5 h-3.5"></i> Cherry Pink Edition
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-cherryDeep">
+            Histoires & Livres Recommandés
+          </h1>
+          <p class="text-sm text-cherryDark/80">
+            Explorez nos 4 genres phares : <strong>Romance</strong>, <strong>Développement Personnel</strong>, <strong>Crime</strong> et <strong>Mystère</strong> (4 recommandations par genre).
+          </p>
+        </div>
+
+        <!-- Recherche Histoires -->
+        <div class="mt-6">
+          <div class="relative max-w-xl">
+            <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cherryDark"></i>
+            <input
+              type="text"
+              id="stories-search"
+              oninput="handleSearch('stories', this.value)"
+              placeholder="Rechercher un livre, un auteur..."
+              class="w-full pl-10 pr-4 py-3 rounded-full bg-white border border-cherryBorder text-sm text-textDark placeholder-cherryDark/50 focus:outline-none focus:ring-2 focus:ring-cherryAccent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Genres Pills Histoires -->
+      <div id="stories-genre-pills" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <!-- Injecté par JS -->
+      </div>
+
+      <!-- Grid Histoires -->
+      <div id="stories-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- SECTION FILMS (OLIVE THEME) -->
+    <section id="page-movies" class="hidden space-y-8 fade-in">
+      <div class="bg-gradient-to-r from-oliveBg via-white to-oliveLight/40 p-8 rounded-3xl border border-oliveBorder">
+        <div class="max-w-3xl space-y-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-oliveDark text-white text-xs font-bold uppercase tracking-widest">
+            <i data-lucide="film" class="w-3.5 h-3.5"></i> Olive Edition
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-oliveDeep">
+            Films & Cinéma Recommandés
+          </h1>
+          <p class="text-sm text-oliveDark/80">
+            Découvrez nos 5 genres cinéma : <strong>Romance</strong>, <strong>Science-Fiction</strong>, <strong>Thriller</strong>, <strong>Animation</strong> et <strong>Feel-Good</strong> (4 films par genre).
+          </p>
+        </div>
+
+        <!-- Recherche Films -->
+        <div class="mt-6">
+          <div class="relative max-w-xl">
+            <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-oliveDark"></i>
+            <input
+              type="text"
+              id="movies-search"
+              oninput="handleSearch('movies', this.value)"
+              placeholder="Rechercher un film, un réalisateur, un acteur..."
+              class="w-full pl-10 pr-4 py-3 rounded-full bg-white border border-oliveBorder text-sm text-textDark placeholder-oliveDark/50 focus:outline-none focus:ring-2 focus:ring-oliveAccent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Genres Pills Films -->
+      <div id="movies-genre-pills" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <!-- Injecté par JS -->
+      </div>
+
+      <!-- Grid Films -->
+      <div id="movies-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-20 border-t border-borderNeutral bg-white/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cherryDark to-oliveDark text-white flex items-center justify-center shadow-xs">
+            <i data-lucide="feather" class="w-4 h-4 text-white -mr-0.5"></i>
+            <i data-lucide="clapperboard" class="w-4 h-4 text-white -ml-0.5"></i>
+          </div>
+          <span class="font-serif font-bold text-lg text-textDark">Encre & Écran</span>
+        </div>
+
+        <p class="text-xs text-textMid text-center md:text-left">
+          © 2026 Encre & Écran. Thématique <span class="text-cherryDark font-semibold">Cherry Pink</span> (Histoires) & <span class="text-oliveDark font-semibold">Vert Olive</span> (Films).
+        </p>
+
+        <div class="flex gap-4 text-xs font-medium text-textMid">
+          <button onclick="navigateTo('home')" class="hover:text-textDark">Accueil</button>
+          <button onclick="navigateTo('stories')" class="hover:text-cherryDark">Histoires</button>
+          <button onclick="navigateTo('movies')" class="hover:text-oliveDark">Films</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DETAIL -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-textDark/60 backdrop-blur-xs fade-in">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-borderNeutral relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/80 backdrop-blur-md text-textDark hover:bg-white transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="relative h-72 sm:h-80">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent"></div>
+        <div class="absolute bottom-4 left-6 right-6">
+          <span id="modal-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full text-white">
+            Genre
+          </span>
+          <h2 id="modal-title" class="text-2xl sm:text-3xl font-serif font-bold text-textDark mt-2">
+            Titre
+          </h2>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between text-xs text-textMid pb-4 border-b border-gray-100">
+          <div>
+            <span id="modal-author" class="font-semibold text-textDark">Auteur / Réalisateur</span>
+            <p id="modal-sub" class="text-[11px]">Sous-genre / Année</p>
+          </div>
+          <div class="flex items-center gap-4 mt-2 sm:mt-0">
+            <span class="flex items-center gap-1 font-bold text-sm text-textDark">
+              <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-500"></i>
+              <span id="modal-rating">4.8</span>
+            </span>
+            <span class="flex items-center gap-1 text-textMid">
+              <i data-lucide="clock" class="w-4 h-4 text-textMid"></i>
+              <span id="modal-time">Durée</span>
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-textMid mb-2">Synopsis</h4>
+          <p id="modal-desc" class="text-sm text-textMid leading-relaxed">Description...</p>
+        </div>
+
+        <!-- Extra -->
+        <div id="modal-extra"></div>
+
+        <!-- Tags -->
+        <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+
+        <!-- Actions -->
+        <div class="pt-4 border-t border-gray-100">
+          <button id="modal-fav-btn" onclick="" class="w-full py-3 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-2">
+            <!-- Injecté par JS -->
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FAVORIS -->
+  <div id="fav-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-textDark/60 backdrop-blur-xs fade-in">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-borderNeutral relative max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
+        <div class="flex items-center gap-2">
+          <i data-lucide="heart" class="w-5 h-5 text-cherryDark fill-current"></i>
+          <h3 class="text-xl font-serif font-bold text-textDark">Vos Coups de Cœur</h3>
+        </div>
+        <button onclick="toggleFavoritesModal(false)" class="p-1 rounded-full text-textDark hover:bg-gray-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="fav-list" class="space-y-4">
+        <!-- Injecté par JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- DONNÉES HISTOIRES (4 par genre : Romance, Développement Personnel, Crime, Mystère) ---
+    const STORIES_DATA = [
+      // ROMANCE (Cherry Pink)
+      {
+        id: 's1',
+        title: "Orgueil et Préjugés",
+        author: "Jane Austen",
+        genre: "Romance",
+        subGenre: "Classique Intemporel",
+        rating: 4.9,
+        readTime: "6h de lecture",
+        year: "1813",
+        description: "L'histoire tumultueuse d'Elizabeth Bennet et de l'énigmatique Mr Darcy dans l'Angleterre du XIXe siècle, entre orgueil social et quête d'amour véritable.",
+        tags: ["Classique", "Société", "Amour Passionné"],
+        image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=600",
+        quote: "Vous m'avez envoûté le corps et l'âme, et je vous aime, je vous aime, je vous aime."
+      },
+      {
+        id: 's2',
+        title: "N'oublie jamais",
+        author: "Nicholas Sparks",
+        genre: "Romance",
+        subGenre: "Romance Émouvante",
+        rating: 4.8,
+        readTime: "5h de lecture",
+        year: "1996",
+        description: "Un vieil homme lit chaque jour le même carnet de notes à une femme atteinte d'Alzheimer. L'histoire inoubliable de Noah et Allie dans la Caroline du Sud des années 40.",
+        tags: ["Dévoilement", "Destin", "Mémoire"],
+        image: "https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?auto=format&fit=crop&q=80&w=600",
+        quote: "Le plus grand amour est celui qui éveille l'âme et nous fait demander plus."
+      },
+      {
+        id: 's3',
+        title: "Les Gens heureux lisent et boivent du café",
+        author: "Agnès Martin-Lugand",
+        genre: "Romance",
+        subGenre: "Reconstruction & Romance",
+        rating: 4.7,
+        readTime: "4h de lecture",
+        year: "2013",
+        description: "Après un drame familial, Diane fuit Paris pour se réfugier dans un petit village d'Irlande. Elle y rencontrera Edward, un homme aussi bourru qu'attirant.",
+        tags: ["Irlande", "Résilience", "Renouveau"],
+        image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&q=80&w=600",
+        quote: "C'est dans les moments les plus sombres qu'on apprend à reconnaître la vraie lumière."
+      },
+      {
+        id: 's4',
+        title: "Avant toi",
+        author: "Jojo Moyes",
+        genre: "Romance",
+        subGenre: "Drame Romantique",
+        rating: 4.8,
+        readTime: "7h de lecture",
+        year: "2012",
+        description: "Louisa Clark, jeune femme excentrique, devient la garde-malade de Will Traynor, un jeune homme devenu tétraplégique après un tragique accident.",
+        tags: ["Émotions", "Choix de vie", "Inspiration"],
+        image: "https://images.unsplash.com/photo-1499209974431-9dac3ada00d7?auto=format&fit=crop&q=80&w=600",
+        quote: "Vis avec audace. Pousse-toi. Ne te contente pas de exister."
+      },
+
+      // DÉVELOPPEMENT PERSONNEL (Cherry Pink)
+      {
+        id: 's5',
+        title: "L'Homme qui voulait être heureux",
+        author: "Laurent Gounelle",
+        genre: "Développement Personnel",
+        subGenre: "Conte Philosophique",
+        rating: 4.8,
+        readTime: "4h de lecture",
+        year: "2008",
+        description: "Lors d'un voyage à Bali, un homme consulte un vieux guérisseur. Une série d'épreuves et de dialogues vifs va transformer sa vision du monde et de la liberté.",
+        tags: ["Bali", "Croyances limitantes", "Sagesse"],
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=600",
+        quote: "Ce que l'on croit devient notre réalité."
+      },
+      {
+        id: 's6',
+        title: "Les Quatre Accords Toltèques",
+        author: "Don Miguel Ruiz",
+        genre: "Développement Personnel",
+        subGenre: "Spiritualité & Sagesse",
+        rating: 4.9,
+        readTime: "3h de lecture",
+        year: "1997",
+        description: "Quatre règles de conduite simples mais puissantes pour briser les croyances restrictives qui nous privent de joie et créent des souffrances inutiles.",
+        tags: ["Liberté", "Sérénité", "Patience"],
+        image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&q=80&w=600",
+        quote: "Que votre parole soit impeccable. Ne faites aucun cas de ce qui se dit."
+      },
+      {
+        id: 's7',
+        title: "Ta deuxième vie commence quand tu comprends...",
+        author: "Raphaëlle Giordano",
+        genre: "Développement Personnel",
+        subGenre: "Roman d'Inspiration",
+        rating: 4.7,
+        readTime: "5h de lecture",
+        year: "2015",
+        description: "Camille souffre d'une routine ennuyeuse. Claude, un 'routinologue', lui propose une méthode originale pour retrouver l'enthousiasme et la joie de vivre.",
+        tags: ["Changement", "Motivation", "Bien-être"],
+        image: "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&q=80&w=600",
+        quote: "Il n'est jamais trop tard pour devenir ce que l'on aurait pu être."
+      },
+      {
+        id: 's8',
+        title: "Le Pouvoir du moment présent",
+        author: "Eckhart Tolle",
+        genre: "Développement Personnel",
+        subGenre: "Pleine Conscience",
+        rating: 4.8,
+        readTime: "6h de lecture",
+        year: "1997",
+        description: "Un guide spirituel fondamental pour se libérer de la tyrannie du mental, réduire le stress et vivre pleinement l'instant présent.",
+        tags: ["Méditation", "Éveil", "Sérénité"],
+        image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80&w=600",
+        quote: "Réalisez profondément que le moment présent est tout ce que vous avez."
+      },
+
+      // CRIME (Cherry Pink)
+      {
+        id: 's9',
+        title: "Le Chuchoteur",
+        author: "Donato Carrisi",
+        genre: "Crime",
+        subGenre: "Thriller Psychologique",
+        rating: 4.8,
+        readTime: "9h de lecture",
+        year: "2009",
+        description: "Six bras gauches ont été découverts enterrés dans une clairière. Pour stopper le tueur sadique, une criminologue spécialisée et un inspecteur plonge au cœur des ténèbres.",
+        tags: ["Suspense", "Tueur en série", "Enquête"],
+        image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80&w=600",
+        quote: "Le mal est une théorie. Le bien est une pratique."
+      },
+      {
+        id: 's10',
+        title: "Millénium 1 : Les Hommes qui n'aimaient pas...",
+        author: "Stieg Larsson",
+        genre: "Crime",
+        subGenre: "Polar Nordique",
+        rating: 4.9,
+        readTime: "11h de lecture",
+        year: "2005",
+        description: "Le journaliste Mikael Blomkvist et la hackeuse Lisbeth Salander enquêtent sur la disparition mystérieuse d'une riche héritière 40 ans plus tôt.",
+        tags: ["Suède", "Hacker", "Secrets d'État"],
+        image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&q=80&w=600",
+        quote: "Chacun a ses secrets. Il suffit de savoir où chercher."
+      },
+      {
+        id: 's11',
+        title: "Ils étaient dix",
+        author: "Agatha Christie",
+        genre: "Crime",
+        subGenre: "Huis Clos Mythique",
+        rating: 4.9,
+        readTime: "5h de lecture",
+        year: "1939",
+        description: "Dix personnes sans lien apparent sont invitées sur une île isolée. Une par une, elles sont assassinées selon une comptine terrifiante.",
+        tags: ["Agatha Christie", "Île isolée", "Chef-d'œuvre"],
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=600",
+        quote: "Dix petits personnages s'en allèrent d'un coup, l'un s'étouffa et il n'en resta plus que neuf."
+      },
+      {
+        id: 's12',
+        title: "La Vérité sur l'Affaire Harry Quebert",
+        author: "Joël Dicker",
+        genre: "Crime",
+        subGenre: "Roman Policier",
+        rating: 4.8,
+        readTime: "10h de lecture",
+        year: "2012",
+        description: "Un jeune écrivain à succès tente d'innocenter son mentor accusé du meurtre d'une jeune fille commis trente ans plus tôt.",
+        tags: ["Maine", "Rebondissements", "Littérature"],
+        image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&q=80&w=600",
+        quote: "Un bon livre, c'est un livre qu'on regrette d'avoir terminé."
+      },
+
+      // MYSTÈRE (Cherry Pink)
+      {
+        id: 's13',
+        title: "L'Ombre du Vent",
+        author: "Carlos Ruiz Zafón",
+        genre: "Mystère",
+        subGenre: "Roman Gothic & Historique",
+        rating: 4.9,
+        readTime: "8h de lecture",
+        year: "2001",
+        description: "Dans le Barcelone d'après-guerre, un jeune garçon découvre un livre maudit au Cimetière des Livres Oubliés, déclenchant une spirale de secrets.",
+        tags: ["Barcelone", "Livres", "Mystère"],
+        image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=600",
+        quote: "Chaque livre a une âme. L'âme de celui qui l'a écrit et l'âme de ceux qui l'ont lu."
+      },
+      {
+        id: 's14',
+        title: "Le Nom de la Rose",
+        author: "Umberto Eco",
+        genre: "Mystère",
+        subGenre: "Mystère Médiéval",
+        rating: 4.8,
+        readTime: "12h de lecture",
+        year: "1980",
+        description: "En l'an 1327, dans une abbaye bénédictine, le moine Guillaume de Baskerville enquête sur d'étranges séries de crimes liés à une bibliothèque secrète.",
+        tags: ["Moyen Âge", "Moines", "Bibliothèque"],
+        image: "https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&q=80&w=600",
+        quote: "Les livres ne sont pas faits pour qu'on y croie, mais pour être soumis à l'examen."
+      },
+      {
+        id: 's15',
+        title: "La Fille du Train",
+        author: "Paula Hawkins",
+        genre: "Mystère",
+        subGenre: "Intrigue Psychologique",
+        rating: 4.6,
+        readTime: "6h de lecture",
+        year: "2015",
+        description: "Chaque jour, Rachel observe un couple depuis la fenêtre de son train. Un matin, elle assiste à un événement choquant et devient actrice d'un mystère haletant.",
+        tags: ["Obsession", "Train", "Faux semblants"],
+        image: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&q=80&w=600",
+        quote: "Rien n'est plus douloureux que le sentiment que tout peut basculer en une seconde."
+      },
+      {
+        id: 's16',
+        title: "L'Anomalie",
+        author: "Hervé Le Tellier",
+        genre: "Mystère",
+        subGenre: "Mystère Anticipation",
+        rating: 4.7,
+        readTime: "7h de lecture",
+        year: "2020",
+        description: "En juin 2021, un vol Paris-New York traverse un terrifiant trou de turbulences. L'avion et ses passagers se dédoublent de façon inexplicable.",
+        tags: ["Prix Goncourt", "Science & Énigme", "Double"],
+        image: "https://images.unsplash.com/photo-1506012787146-f92b2d7d6d96?auto=format&fit=crop&q=80&w=600",
+        quote: "Il y a quelque chose d'infiniment plus grand que nous qui se joue ici."
+      }
+    ];
+
+    // --- DONNÉES FILMS (4 recommandés par genre : Olive Color) ---
+    const MOVIES_DATA = [
+      // ROMANCE (Olive)
+      {
+        id: 'm1',
+        title: "La La Land",
+        director: "Damien Chazelle",
+        genre: "Romance",
+        subGenre: "Comédie Musicale",
+        rating: 4.9,
+        duration: "2h 08min",
+        year: "2016",
+        description: "Au cœur de Los Angeles, une actrice aspirante et un musicien de jazz passionné tombent amoureux tout en poursuivant leurs rêves d'artiste.",
+        tags: ["Musique", "Los Angeles", "Passion"],
+        image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&q=80&w=600",
+        actors: ["Ryan Gosling", "Emma Stone"]
+      },
+      {
+        id: 'm2',
+        title: "Il était temps",
+        director: "Richard Curtis",
+        genre: "Romance",
+        subGenre: "Romance Fantastique",
+        rating: 4.8,
+        duration: "2h 03min",
+        year: "2013",
+        description: "À l'âge de 21 ans, Tim apprend que les hommes de sa famille peuvent voyager dans le temps. Il décide de rendre sa vie meilleure en trouvant l'amour.",
+        tags: ["Voyage dans le temps", "Londres", "Famille"],
+        image: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=600",
+        actors: ["Domhnall Gleeson", "Rachel McAdams"]
+      },
+      {
+        id: 'm3',
+        title: "Before Sunrise",
+        director: "Richard Linklater",
+        genre: "Romance",
+        subGenre: "Rencontre & Poésie",
+        rating: 4.8,
+        duration: "1h 41min",
+        year: "1995",
+        description: "Un jeune Américain et une étudiante française se rencontrent dans un train et décident d'explorer Vienne ensemble le temps d'une nuit magique.",
+        tags: ["Vienne", "Dialogue", "Nuit magique"],
+        image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&q=80&w=600",
+        actors: ["Ethan Hawke", "Julie Delpy"]
+      },
+      {
+        id: 'm4',
+        title: "Orgueil et Préjugés",
+        director: "Joe Wright",
+        genre: "Romance",
+        subGenre: "Romance d'Époque",
+        rating: 4.8,
+        duration: "2h 07min",
+        year: "2005",
+        description: "L'adaptation sublimée du roman de Jane Austen, portée par une mise en scène somptueuse et des paysages britanniques envoûtants.",
+        tags: ["Jane Austen", "Angleterre", "Raffinement"],
+        image: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&q=80&w=600",
+        actors: ["Keira Knightley", "Matthew Macfadyen"]
+      },
+
+      // SCIENCE-FICTION (Olive)
+      {
+        id: 'm5',
+        title: "Interstellar",
+        director: "Christopher Nolan",
+        genre: "Science-Fiction",
+        subGenre: "Aventure Spatiale",
+        rating: 4.9,
+        duration: "2h 49min",
+        year: "2014",
+        description: "Alors que la Terre se meurt, une équipe d'explorateurs franchit un trou de ver pour trouver un nouveau berceau habitable pour l'humanité.",
+        tags: ["Espace", "Temps", "Émotion"],
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=600",
+        actors: ["Matthew McConaughey", "Anne Hathaway"]
+      },
+      {
+        id: 'm6',
+        title: "Inception",
+        director: "Christopher Nolan",
+        genre: "Science-Fiction",
+        subGenre: "Thriller Mental",
+        rating: 4.9,
+        duration: "2h 28min",
+        year: "2010",
+        description: "Un voleur expérimenté qui s'approprie des secrets précieux au sein des rêves se voit offrir une chance de retrouver sa vie normale.",
+        tags: ["Rêves", "Action", "Psychologie"],
+        image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80&w=600",
+        actors: ["Leonardo DiCaprio", "Joseph Gordon-Levitt"]
+      },
+      {
+        id: 'm7',
+        title: "Dune : Deuxième Partie",
+        director: "Denis Villeneuve",
+        genre: "Science-Fiction",
+        subGenre: "Épopée Spatiale",
+        rating: 4.9,
+        duration: "2h 46min",
+        year: "2024",
+        description: "Paul Atreides s'unit à Chani et aux Fremen pour mener la révolte contre ceux qui ont détruit sa famille sur la planète Arrakis.",
+        tags: ["Arrakis", "Épique", "Visuel d'exception"],
+        image: "https://images.unsplash.com/photo-1509114397022-ed747cca3f65?auto=format&fit=crop&q=80&w=600",
+        actors: ["Timothée Chalamet", "Zendaya"]
+      },
+      {
+        id: 'm8',
+        title: "Blade Runner 2049",
+        director: "Denis Villeneuve",
+        genre: "Science-Fiction",
+        subGenre: "Cyberpunk",
+        rating: 4.8,
+        duration: "2h 44min",
+        year: "2017",
+        description: "Un nouvel agent de la police de Los Angeles déterre un secret enfoui depuis longtemps qui pourrait plonger la société dans le chaos.",
+        tags: ["Cyberpunk", "Esthétique", "Futur"],
+        image: "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&q=80&w=600",
+        actors: ["Ryan Gosling", "Harrison Ford"]
+      },
+
+      // THRILLER (Olive)
+      {
+        id: 'm9',
+        title: "À Couteaux Tirés",
+        director: "Rian Johnson",
+        genre: "Thriller",
+        subGenre: "Enquête & Comédie",
+        rating: 4.7,
+        duration: "2h 10min",
+        year: "2019",
+        description: "Le détective Benoit Blanc enquête sur la mort suspecte d'un riche auteur au sein d'une famille excentrique et pleine de secrets.",
+        tags: ["Whodunit", "Humour", "Manoir"],
+        image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80&w=600",
+        actors: ["Daniel Craig", "Ana de Armas"]
+      },
+      {
+        id: 'm10',
+        title: "Se7en",
+        director: "David Fincher",
+        genre: "Thriller",
+        subGenre: "Polar Sombre",
+        rating: 4.9,
+        duration: "2h 07min",
+        year: "1995",
+        description: "Deux détectives, l'un mûr et l'autre novice, traquent un tueur en série méticuleux qui utilise les sept péchés capitaux comme mode opératoire.",
+        tags: ["Culte", "Atmosphère", "Suspense"],
+        image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=80&w=600",
+        actors: ["Brad Pitt", "Morgan Freeman"]
+      },
+      {
+        id: 'm11',
+        title: "Le Silence des Agneaux",
+        director: "Jonathan Demme",
+        genre: "Thriller",
+        subGenre: "Thriller Psychologique",
+        rating: 4.9,
+        duration: "1h 58min",
+        year: "1991",
+        description: "Une jeune stagiaire du FBI consulte un brillant psychiatre incarcéré et cannibale pour comprendre l'esprit d'un tueur en série.",
+        tags: ["Hannibal Lecter", "FBI", "Tension"],
+        image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80&w=600",
+        actors: ["Jodie Foster", "Anthony Hopkins"]
+      },
+      {
+        id: 'm12',
+        title: "Zodiac",
+        director: "David Fincher",
+        genre: "Thriller",
+        subGenre: "Enquête Journalistique",
+        rating: 4.8,
+        duration: "2h 37min",
+        year: "2007",
+        description: "Un dessinateur de presse devient obsessionnellement obsédé par la traque du tueur du Zodiaque qui terrorise San Francisco à la fin des années 60.",
+        tags: ["Enquête", "Histoire vraie", "Obsession"],
+        image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&q=80&w=600",
+        actors: ["Jake Gyllenhaal", "Robert Downey Jr."]
+      },
+
+      // ANIMATION (Olive)
+      {
+        id: 'm13',
+        title: "Le Voyage de Chihiro",
+        director: "Hayao Miyazaki",
+        genre: "Animation",
+        subGenre: "Conte Fantastique",
+        rating: 5.0,
+        duration: "2h 05min",
+        year: "2001",
+        description: "Une jeune fille de 10 ans s'enfonce dans un monde peuplé d'esprits pour sauver ses parents transformés en créatures.",
+        tags: ["Studio Ghibli", "Magie", "Chefd'œuvre"],
+        image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&q=80&w=600",
+        actors: ["Rumi Hiiragi", "Miyu Irino"]
+      },
+      {
+        id: 'm14',
+        title: "Le Château Ambulant",
+        director: "Hayao Miyazaki",
+        genre: "Animation",
+        subGenre: "Aventure Féerique",
+        rating: 4.9,
+        duration: "1h 59min",
+        year: "2004",
+        description: "Transformée en vieille femme par une sorcière, la jeune Sophie trouve refuge dans le château ambulant du magicien Hauru.",
+        tags: ["Ghibli", "Magie", "Merveilleux"],
+        image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=80&w=600",
+        actors: ["Chieko Baisho", "Takuya Kimura"]
+      },
+      {
+        id: 'm15',
+        title: "Spider-Man: New Generation",
+        director: "Bob Persichetti & Peter Ramsey",
+        genre: "Animation",
+        subGenre: "Super-Héros",
+        rating: 4.9,
+        duration: "1h 57min",
+        year: "2018",
+        description: "Miles Morales devient le nouveau Spider-Man de Brooklyn et s'allie avec les Spider-Héros d'autres dimensions parallèles.",
+        tags: ["Multivers", "Visuel Révolutionnaire", "BD"],
+        image: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&q=80&w=600",
+        actors: ["Shameik Moore", "Jake Johnson"]
+      },
+      {
+        id: 'm16',
+        title: "Coco",
+        director: "Lee Unkrich",
+        genre: "Animation",
+        subGenre: "Musique & Émotion",
+        rating: 4.9,
+        duration: "1h 45min",
+        year: "2017",
+        description: "Malgré l'interdiction de la musique dans sa famille, Miguel entre accidentellement dans le pays des morts à la recherche de son ancêtre.",
+        tags: ["Mexique", "Musique", "Famille"],
+        image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600",
+        actors: ["Anthony Gonzalez", "Gael García Bernal"]
+      },
+
+      // FEEL-GOOD (Olive)
+      {
+        id: 'm17',
+        title: "Le Fabuleux Destin d'Amélie Poulain",
+        director: "Jean-Pierre Jeunet",
+        genre: "Feel-Good",
+        subGenre: "Comédie Romantique",
+        rating: 4.8,
+        duration: "2h 02min",
+        year: "2001",
+        description: "Amélie, serveuse discrète à Montmartre, orchestre secrètement de petits miracles pour illuminer la vie des gens autour d'elle.",
+        tags: ["Paris", "Montmartre", "Poésie"],
+        image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&q=80&w=600",
+        actors: ["Audrey Tautou", "Mathieu Kassovitz"]
+      },
+      {
+        id: 'm18',
+        title: "Intouchables",
+        director: "O. Nakache & É. Toledano",
+        genre: "Feel-Good",
+        subGenre: "Comédie Drame",
+        rating: 4.9,
+        duration: "1h 52min",
+        year: "2011",
+        description: "La rencontre drôle et poignante entre un riche aristocrate devenu tétraplégique et un jeune de banlieue engagé comme aide à domicile.",
+        tags: ["Amitié", "Rire", "Humour"],
+        image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&q=80&w=600",
+        actors: ["François Cluzet", "Omar Sy"]
+      },
+      {
+        id: 'm19',
+        title: "Little Miss Sunshine",
+        director: "J. Dayton & V. Faris",
+        genre: "Feel-Good",
+        subGenre: "Comédie Familiale",
+        rating: 4.7,
+        duration: "1h 41min",
+        year: "2006",
+        description: "Une famille excentrique traverse les États-Unis dans un van délabré pour soutenir la benjamine qualifiée à un concours de beauté.",
+        tags: ["Road Trip", "Famille", "Tendresse"],
+        image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=600",
+        actors: ["Abigail Breslin", "Steve Carell"]
+      },
+      {
+        id: 'm20',
+        title: "Forrest Gump",
+        director: "Robert Zemeckis",
+        genre: "Feel-Good",
+        subGenre: "Drame Inspirant",
+        rating: 4.9,
+        duration: "2h 22min",
+        year: "1994",
+        description: "L'histoire touchante d'un homme simple d'esprit qui traverse les plus grands événements de l'histoire américaine moderne avec tendresse et optimisme.",
+        tags: ["Légende", "Inspiration", "Histoire"],
+        image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80&w=600",
+        actors: ["Tom Hanks", "Robin Wright"]
+      }
+    ];
+
+    // GENRES DÉDIÉS
+    const STORY_GENRES = ["Tous", "Romance", "Développement Personnel", "Crime", "Mystère"];
+    const MOVIE_GENRES = ["Tous", "Romance", "Science-Fiction", "Thriller", "Animation", "Feel-Good"];
+
+    // --- ÉTAT GLOBAL ---
+    let currentPage = 'home';
+    let activeGenreStories = 'Tous';
+    let activeGenreMovies = 'Tous';
+    let searchStories = '';
+    let searchMovies = '';
+    let favorites = [];
+
+    // --- NAVIGATION ---
+    function navigateTo(page) {
+      currentPage = page;
+      ['home', 'stories', 'movies'].forEach(p => {
+        const pageEl = document.getElementById(`page-${p}`);
+        const navBtn = document.getElementById(`nav-${p}`);
+        
+        if (p === page) {
+          pageEl.classList.remove('hidden');
+          if (navBtn) {
+            navBtn.className = "flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 bg-textDark text-white shadow-xs";
+          }
+        } else {
+          pageEl.classList.add('hidden');
+          if (navBtn) {
+            navBtn.className = "flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 text-textMid hover:text-textDark hover:bg-gray-100";
+          }
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu(force) {
+      const menu = document.getElementById('mobile-menu');
+      if (typeof force === 'boolean') {
+        menu.classList.toggle('hidden', !force);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    // --- RENDU HISTOIRES (CHERRY PINK STYLE) ---
+    function renderStories() {
+      const grid = document.getElementById('stories-grid');
+      const filtered = STORIES_DATA.filter(item => {
+        const matchGenre = activeGenreStories === 'Tous' || item.genre === activeGenreStories;
+        const matchSearch = item.title.toLowerCase().includes(searchStories.toLowerCase()) ||
+                            item.author.toLowerCase().includes(searchStories.toLowerCase());
+        return matchGenre && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-cherryBorder">
+            <p class="text-cherryDark font-serif">Aucune histoire trouvée pour cette recherche.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl border border-cherryBorder/80 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="relative h-60 overflow-hidden">
+              <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <span class="absolute top-3 left-3 bg-cherryDark text-white font-semibold text-xs px-2.5 py-1 rounded-full shadow-xs">
+                ${item.genre}
+              </span>
+              <button onclick="toggleFavorite('${item.id}', 'histoire')" class="absolute top-3 right-3 p-2 rounded-full bg-white/90 text-cherryDark hover:bg-white transition-colors shadow-xs">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav(item.id) ? 'fill-cherryDark' : ''}"></i>
+              </button>
+            </div>
+            <div class="p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-cherryDark/80">
+                <span><i data-lucide="clock" class="w-3 h-3 inline text-cherryAccent"></i> ${item.readTime}</span>
+                <span class="font-bold text-cherryDeep"><i data-lucide="star" class="w-3.5 h-3.5 inline text-amber-500 fill-amber-500"></i> ${item.rating}</span>
+              </div>
+              <h3 class="font-serif font-bold text-lg text-textDark line-clamp-1 group-hover:text-cherryDark transition-colors">${item.title}</h3>
+              <p class="text-xs text-textMid italic">par ${item.author}</p>
+              <p class="text-xs text-textMid line-clamp-2 leading-relaxed pt-1">${item.description}</p>
+            </div>
+          </div>
+          <div class="p-5 pt-0">
+            <button onclick="openModal('${item.id}', 'histoire')" class="w-full py-2.5 bg-cherryDark text-white hover:bg-cherryDeep text-xs font-medium rounded-xl transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Synopsis complet
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // --- RENDU FILMS (OLIVE STYLE) ---
+    function renderMovies() {
+      const grid = document.getElementById('movies-grid');
+      const filtered = MOVIES_DATA.filter(item => {
+        const matchGenre = activeGenreMovies === 'Tous' || item.genre === activeGenreMovies;
+        const matchSearch = item.title.toLowerCase().includes(searchMovies.toLowerCase()) ||
+                            item.director.toLowerCase().includes(searchMovies.toLowerCase());
+        return matchGenre && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-oliveBorder">
+            <p class="text-oliveDark font-serif">Aucun film trouvé pour cette recherche.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl border border-oliveBorder/80 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="relative h-60 overflow-hidden">
+              <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <span class="absolute top-3 left-3 bg-oliveDark text-white font-semibold text-xs px-2.5 py-1 rounded-full shadow-xs">
+                ${item.genre}
+              </span>
+              <button onclick="toggleFavorite('${item.id}', 'film')" class="absolute top-3 right-3 p-2 rounded-full bg-white/90 text-oliveDark hover:bg-white transition-colors shadow-xs">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav(item.id) ? 'fill-oliveDark' : ''}"></i>
+              </button>
+            </div>
+            <div class="p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-oliveDark/80">
+                <span><i data-lucide="clock" class="w-3 h-3 inline text-oliveAccent"></i> ${item.duration}</span>
+                <span class="font-bold text-oliveDeep"><i data-lucide="star" class="w-3.5 h-3.5 inline text-amber-500 fill-amber-500"></i> ${item.rating}</span>
+              </div>
+              <h3 class="font-serif font-bold text-lg text-textDark line-clamp-1 group-hover:text-oliveDark transition-colors">${item.title}</h3>
+              <p class="text-xs text-textMid italic">De ${item.director} (${item.year})</p>
+              <p class="text-xs text-textMid line-clamp-2 leading-relaxed pt-1">${item.description}</p>
+            </div>
+          </div>
+          <div class="p-5 pt-0">
+            <button onclick="openModal('${item.id}', 'film')" class="w-full py-2.5 bg-oliveDark text-white hover:bg-oliveDeep text-xs font-medium rounded-xl transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i> Fiche du film
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // --- FEATURED HOME GRID (MIX CHERRY & OLIVE) ---
+    function renderFeaturedHome() {
+      const grid = document.getElementById('home-featured-grid');
+      const items = [STORIES_DATA[0], STORIES_DATA[4], MOVIES_DATA[0], MOVIES_DATA[4]];
+      
+      grid.innerHTML = items.map(item => {
+        const isBook = !!item.author;
+        const badgeColor = isBook ? 'bg-cherryDark text-white' : 'bg-oliveDark text-white';
+        const borderColor = isBook ? 'border-cherryBorder' : 'border-oliveBorder';
+        const btnBg = isBook ? 'bg-cherryBg text-cherryDark border-cherryBorder hover:bg-cherryLight' : 'bg-oliveBg text-oliveDark border-oliveBorder hover:bg-oliveLight';
+
+        return `
+          <div class="bg-white rounded-2xl border ${borderColor} overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden">
+                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <div class="absolute top-3 left-3 ${badgeColor} text-xs font-medium px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
+                  <i data-lucide="${isBook ? 'book-open' : 'film'}" class="w-3 h-3"></i> ${isBook ? 'Histoire' : 'Film'}
+                </div>
+              </div>
+              <div class="p-5 space-y-2">
+                <span class="text-xs font-semibold ${isBook ? 'text-cherryDark' : 'text-oliveDark'}">${item.genre}</span>
+                <h3 class="font-serif font-bold text-lg text-textDark line-clamp-1">${item.title}</h3>
+                <p class="text-xs text-textMid line-clamp-2">${item.description}</p>
+              </div>
+            </div>
+            <div class="p-5 pt-0">
+              <button onclick="openModal('${item.id}', '${isBook ? 'histoire' : 'film'}')" class="w-full py-2 ${btnBg} text-xs font-semibold rounded-xl border transition-colors">
+                Découvrir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // --- FILTRES DE GENRES DYNAMIQUES ---
+    function renderGenrePills() {
+      ['stories', 'movies'].forEach(type => {
+        const container = document.getElementById(`${type}-genre-pills`);
+        const activeGenre = type === 'stories' ? activeGenreStories : activeGenreMovies;
+        const genres = type === 'stories' ? STORY_GENRES : MOVIE_GENRES;
+        const activeClass = type === 'stories' ? 'bg-cherryDark text-white shadow-xs' : 'bg-oliveDark text-white shadow-xs';
+        const inactiveClass = type === 'stories' ? 'bg-white text-cherryDark border border-cherryBorder hover:bg-cherryBg' : 'bg-white text-oliveDark border border-oliveBorder hover:bg-oliveBg';
+
+        container.innerHTML = genres.map(genre => `
+          <button
+            onclick="setGenre('${type}', '${genre}')"
+            class="px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+              activeGenre === genre ? activeClass : inactiveClass
+            }"
+          >
+            ${genre}
+          </button>
+        `).join('');
+      });
+    }
+
+    function setGenre(type, genre) {
+      if (type === 'stories') activeGenreStories = genre;
+      else activeGenreMovies = genre;
+      renderGenrePills();
+      if (type === 'stories') renderStories();
+      else renderMovies();
+    }
+
+    function handleSearch(type, val) {
+      if (type === 'stories') {
+        searchStories = val;
+        renderStories();
+      } else {
+        searchMovies = val;
+        renderMovies();
+      }
+    }
+
+    // --- MOOD GENERATOR ---
+    function getMoodRecommendation(mood) {
+      let item;
+      if (mood === 'douceur') item = { ...STORIES_DATA[4], type: 'histoire' };
+      else if (mood === 'evasion') item = { ...MOVIES_DATA[12], type: 'film' };
+      else if (mood === 'frisson') item = { ...STORIES_DATA[8], type: 'histoire' };
+      else if (mood === 'passion') item = { ...MOVIES_DATA[0], type: 'film' };
+
+      const isBook = item.type === 'histoire';
+      const container = document.getElementById('mood-result');
+      
+      container.className = `mt-8 p-6 rounded-2xl border text-left flex flex-col sm:flex-row items-center gap-6 fade-in ${
+        isBook ? 'bg-cherryBg border-cherryBorder' : 'bg-oliveBg border-oliveBorder'
+      }`;
+
+      document.getElementById('mood-img').src = item.image;
+      document.getElementById('mood-title').textContent = item.title;
+      document.getElementById('mood-genre').textContent = item.genre;
+      document.getElementById('mood-desc').textContent = item.description;
+
+      const badge = document.getElementById('mood-badge');
+      badge.textContent = isBook ? 'Livre Recommandé (Cherry)' : 'Film Recommandé (Olive)';
+      badge.className = `text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md text-white ${
+        isBook ? 'bg-cherryDark' : 'bg-oliveDark'
+      }`;
+
+      const btn = document.getElementById('mood-btn-details');
+      btn.className = `inline-flex items-center gap-2 text-xs font-bold pt-1 ${
+        isBook ? 'text-cherryDark hover:text-cherryDeep' : 'text-oliveDark hover:text-oliveDeep'
+      }`;
+      btn.onclick = () => openModal(item.id, item.type);
+
+      container.classList.remove('hidden');
+    }
+
+    // --- FAVORIS ---
+    function isFav(id) {
+      return favorites.some(f => f.id === id);
+    }
+
+    function toggleFavorite(id, type) {
+      const all = [...STORIES_DATA, ...MOVIES_DATA];
+      const item = all.find(i => i.id === id);
+      if (!item) return;
+
+      if (isFav(id)) {
+        favorites = favorites.filter(f => f.id !== id);
+      } else {
+        favorites.push({ ...item, type });
+      }
+
+      updateFavBadge();
+      if (currentPage === 'stories') renderStories();
+      if (currentPage === 'movies') renderMovies();
+      renderFavList();
+    }
+
+    function updateFavBadge() {
+      const badge = document.getElementById('fav-badge');
+      if (favorites.length > 0) {
+        badge.textContent = favorites.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleFavoritesModal(show) {
+      const modal = document.getElementById('fav-modal');
+      modal.classList.toggle('hidden', !show);
+      if (show) renderFavList();
+    }
+
+    function renderFavList() {
+      const container = document.getElementById('fav-list');
+      if (favorites.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-textMid">
+            <p class="text-sm">Vous n'avez aucun favori enregistré pour le moment.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = favorites.map(item => {
+        const isBook = item.type === 'histoire';
+        const tagClass = isBook ? 'bg-cherryDark text-white' : 'bg-oliveDark text-white';
+        const bgRow = isBook ? 'bg-cherryBg border-cherryBorder/60' : 'bg-oliveBg border-oliveBorder/60';
+
+        return `
+          <div class="flex items-center gap-4 p-3 rounded-2xl border ${bgRow}">
+            <img src="${item.image}" alt="${item.title}" class="w-14 h-16 object-cover rounded-xl shrink-0">
+            <div class="flex-1 min-w-0">
+              <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${tagClass}">
+                ${isBook ? 'Livre' : 'Film'}
+              </span>
+              <h4 class="font-serif font-bold text-sm text-textDark truncate mt-1">${item.title}</h4>
+              <p class="text-xs text-textMid truncate">${item.author || item.director}</p>
+            </div>
+            <button onclick="openModal('${item.id}', '${item.type}'); toggleFavoritesModal(false);" class="px-3 py-1.5 rounded-lg bg-white text-textDark text-xs font-bold border border-borderNeutral">
+              Voir
+            </button>
+            <button onclick="toggleFavorite('${item.id}', '${item.type}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // --- MODAL DETAILS ---
+    function openModal(id, type) {
+      const all = [...STORIES_DATA, ...MOVIES_DATA];
+      const item = all.find(i => i.id === id);
+      if (!item) return;
+
+      const isBook = type === 'histoire';
+
+      document.getElementById('modal-img').src = item.image;
+      document.getElementById('modal-title').textContent = item.title;
+      
+      const badge = document.getElementById('modal-badge');
+      badge.textContent = `${isBook ? 'Livre' : 'Film'} • ${item.genre}`;
+      badge.className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full text-white ${
+        isBook ? 'bg-cherryDark' : 'bg-oliveDark'
+      }`;
+
+      document.getElementById('modal-author').textContent = isBook ? `Auteur: ${item.author}` : `Réalisateur: ${item.director}`;
+      document.getElementById('modal-sub').textContent = item.subGenre || item.year;
+      document.getElementById('modal-rating').textContent = item.rating;
+      document.getElementById('modal-time').textContent = isBook ? item.readTime : item.duration;
+      document.getElementById('modal-desc').textContent = item.description;
+
+      // Extra section
+      const extraContainer = document.getElementById('modal-extra');
+      if (item.quote) {
+        extraContainer.innerHTML = `<div class="p-4 rounded-2xl bg-cherryBg border-l-4 border-cherryAccent italic text-xs text-cherryDeep">"${item.quote}"</div>`;
+      } else if (item.actors) {
+        extraContainer.innerHTML = `
+          <div class="text-xs space-y-1 p-3 bg-oliveBg rounded-xl border border-oliveBorder">
+            <span class="font-bold text-oliveDark uppercase">Casting principal:</span>
+            <p class="text-textDark font-medium">${item.actors.join(', ')}</p>
+          </div>
+        `;
+      } else {
+        extraContainer.innerHTML = '';
+      }
+
+      // Tags
+      const tagsContainer = document.getElementById('modal-tags');
+      const tagBg = isBook ? 'bg-cherryBg text-cherryDark border-cherryBorder' : 'bg-oliveBg text-oliveDark border-oliveBorder';
+      tagsContainer.innerHTML = (item.tags || []).map(t => `
+        <span class="text-xs ${tagBg} px-2.5 py-1 rounded-md border">#${t}</span>
+      `).join('');
+
+      // Fav button
+      const favBtn = document.getElementById('modal-fav-btn');
+      const favorite = isFav(item.id);
+      const activeFavStyle = isBook ? 'bg-cherryDark text-white' : 'bg-oliveDark text-white';
+      const inactiveFavStyle = isBook 
+        ? 'bg-cherryBg text-cherryDark border border-cherryBorder hover:bg-cherryLight'
+        : 'bg-oliveBg text-oliveDark border border-oliveBorder hover:bg-oliveLight';
+
+      favBtn.className = `w-full py-3 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-2 ${
+        favorite ? activeFavStyle : inactiveFavStyle
+      }`;
+      favBtn.innerHTML = `
+        <i data-lucide="heart" class="w-4 h-4 ${favorite ? 'fill-white' : ''}"></i>
+        ${favorite ? 'Retirer des Favoris' : 'Ajouter aux Favoris'}
+      `;
+      favBtn.onclick = () => {
+        toggleFavorite(item.id, type);
+        openModal(item.id, type);
+      };
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // --- INITIALISATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGenrePills();
+      renderStories();
+      renderMovies();
+      renderFeaturedHome();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
